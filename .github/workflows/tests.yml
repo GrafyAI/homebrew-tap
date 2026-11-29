@@ -1,0 +1,47 @@
+name: Cask checks
+
+# Every change to a cask is checked the way Homebrew checks a new cask
+# submitted to Homebrew/homebrew-cask, then installed and uninstalled for real
+# on Linux.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Set up Homebrew
+        id: brew
+        uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Style
+        run: brew style --cask grafyai/tap/grafy
+
+      - name: Audit as a new cask
+        run: brew audit --cask --new --online --strict grafyai/tap/grafy
+
+      - name: Install
+        # The full name also trusts the cask (Homebrew 6.0 tap trust).
+        run: brew install --cask grafyai/tap/grafy
+
+      - name: The AppImage and its desktop entry are in place
+        run: |
+          brew info --cask grafyai/tap/grafy
+          appimage="$(find "$HOME" /home/linuxbrew -name Grafy.AppImage -not -path '*/Caskroom/*' 2>/dev/null | head -n 1)"
+          echo "AppImage: ${appimage:-not found}"
+          test -n "$appimage"
+          test -x "$appimage"
+          entry="$(grep -rl --include='*.desktop' 'Grafy.AppImage' "$HOME/.local/share/applications" 2>/dev/null | head -n 1)"
+          echo "Desktop entry: ${entry:-not found}"
+          test -n "$entry"
+          cat "$entry"
+
+      - name: Uninstall
+        run: brew uninstall --cask grafy

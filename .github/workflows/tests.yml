@@ -1,8 +1,7 @@
 name: Cask checks
 
-# Every change to a cask is checked the way Homebrew checks a new cask
-# submitted to Homebrew/homebrew-cask, then installed and uninstalled for real
-# on Linux.
+# Every change to a cask is checked the way Homebrew checks a cask, then
+# installed and uninstalled for real on Linux.
 on:
   push:
     branches: [main]
@@ -24,7 +23,16 @@ jobs:
       - name: Style
         run: brew style --cask grafyai/tap/grafy
 
-      - name: Audit as a new cask
+      - name: Audit
+        run: brew audit --cask --online --strict grafyai/tap/grafy
+
+      # What Homebrew/homebrew-cask would say to this cask as a new submission.
+      # Its one extra rule is notability (the GitHub repository's stars, forks
+      # and watchers, and its age), which GrafyAI/grafy-desktop does not meet
+      # yet, so this step reports and does not fail the run. When it passes,
+      # the cask can be submitted there.
+      - name: Ready for the official Homebrew cask repository?
+        continue-on-error: true
         run: brew audit --cask --new --online --strict grafyai/tap/grafy
 
       - name: Install

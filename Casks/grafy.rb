@@ -1,6 +1,6 @@
 cask "grafy" do
-  version "0.6.0"
-  sha256 "647eb3dc0cb3affb388ccd52a4bccda03d218c8ba2420b6f59b7bf3aa71f872e"
+  version "0.6.1"
+  sha256 "40bac336faa0330f616f443c645d9771e02e964020710927194f4012b1d41f98"
 
   url "https://github.com/GrafyAI/grafy-desktop/releases/download/v#{version}/Grafy-x86_64.AppImage",
       verified: "github.com/GrafyAI/grafy-desktop/"
